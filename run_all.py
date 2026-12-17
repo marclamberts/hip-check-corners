@@ -27,13 +27,14 @@ STEPS = [
     ("05", "hypothesis tests and Figure 2", ["corners/05_outcomes.py"]),
     ("06", "player corner cards (four most-used markers)", ["corners/06_player_cards.py"]),
     ("07", "corner leaderboard", ["corners/07_leaderboard.py"]),
+    ("08", "glossary", ["corners/08_glossary.py"]),
 ]
 
 
 def main() -> None:
     ap = argparse.ArgumentParser()
     g = ap.add_mutually_exclusive_group()
-    g.add_argument("--from", dest="start", help="step key to start from (extract, 01 ... 07)")
+    g.add_argument("--from", dest="start", help="step key to start from (extract, 01 ... 08)")
     g.add_argument("--only", help="run one step key")
     a = ap.parse_args()
 
