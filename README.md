@@ -72,7 +72,7 @@ python run_all.py
 python -m unittest discover tests
 ```
 
-`run_all.py` runs `pipeline/extract_full.py`, then `corners/01` to `06`: labels and pitch control, figures, an animated example, an Excel workbook, the tests behind Figure 2, and player cards (`python corners/06_player_cards.py "Name"` for anyone).
+`run_all.py` runs `pipeline/extract_full.py`, then `corners/01` to `07`: labels and pitch control, figures, an animated example, an Excel workbook, the tests behind Figure 2, player cards and a leaderboard (`python corners/06_player_cards.py "Name"` for anyone).
 
 ## References
 
