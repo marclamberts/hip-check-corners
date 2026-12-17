@@ -1,0 +1,10 @@
+# SkillCorner data is never committed: scripts/download_data.py fetches it
+data/
+# derived tables (player-level, rebuilt by run_all.py)
+results/
+__pycache__/
+*.pyc
+.venv/
+.DS_Store
+._*
+*.part
