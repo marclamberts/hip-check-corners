@@ -64,7 +64,7 @@ Ball-watching is common and costly: the attacker escapes to the goal side, where
 Python 3.11 to 3.13; about 3 minutes after a 1.2 GB download.
 
 ```bash
-git clone <this repository> && cd hip-check-corners
+git clone https://github.com/marclamberts/hip-check-corners.git && cd hip-check-corners
 python -m venv .venv && source .venv/bin/activate
 pip install -r requirements.txt
 python scripts/download_data.py

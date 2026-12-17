@@ -6,7 +6,7 @@ Repository (rule 4b)
 - [x] Works out of the box: tested from a fresh clone, fresh virtualenv, empty `data/`; `run_all.py` exit 0
 - [x] No proprietary software (Python only)
 - [ ] Create the public GitHub repo and push (see below)
-- [ ] Replace `<this repository>` in README.md with the real clone URL
+- [x] Replace `<this repository>` in README.md with the real clone URL (github.com/marclamberts/hip-check-corners)
 
 README (rule 4c)
 - [x] Under 1,000 words including code
