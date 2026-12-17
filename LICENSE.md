@@ -19,10 +19,3 @@ AUTHORS OR COPYRIGHT HOLDERS BE LIABLE FOR ANY CLAIM, DAMAGES OR OTHER
 LIABILITY, WHETHER IN AN ACTION OF CONTRACT, TORT OR OTHERWISE, ARISING FROM,
 OUT OF OR IN CONNECTION WITH THE SOFTWARE OR THE USE OR OTHER DEALINGS IN THE
 SOFTWARE.
-
----
-
-The SkillCorner and PySport logos in `stance/logos/` belong to their owners and
-are not covered by this licence. They are used only to credit the data provider
-and the competition. The SkillCorner open data is not included in this
-repository; it is downloaded from SkillCorner's own sources under their terms.
