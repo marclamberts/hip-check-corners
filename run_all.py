@@ -28,13 +28,15 @@ STEPS = [
     ("06", "player corner cards (four most-used markers)", ["corners/06_player_cards.py"]),
     ("07", "corner leaderboard", ["corners/07_leaderboard.py"]),
     ("08", "glossary", ["corners/08_glossary.py"]),
+    ("09", "SkillCorner-style charts: bar, scatter, summary table", ["corners/09_skillcorner_charts.py"]),
+    ("sc", "every figure again in SkillCorner style -> figures/skillcorner/", ["corners/skillcorner_set.py"]),
 ]
 
 
 def main() -> None:
     ap = argparse.ArgumentParser()
     g = ap.add_mutually_exclusive_group()
-    g.add_argument("--from", dest="start", help="step key to start from (extract, 01 ... 08)")
+    g.add_argument("--from", dest="start", help="step key to start from (extract, 01 ... 09, sc)")
     g.add_argument("--only", help="run one step key")
     a = ap.parse_args()
 

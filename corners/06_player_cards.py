@@ -90,7 +90,7 @@ def mini(fig, ax, fx, fy, x0, y0, w, h, r, scene, pid):
             if not (lim[0] < v[0] < lim[1] and lim[2] < v[1] < lim[3]) or q == pid:
                 continue
             man = lab == "att" and r.man_id == q
-            pa.scatter(*v, s=26 if man else 10, color=S.CORAL if lab == "att" else S.MUTED2,
+            pa.scatter(*v, s=26 if man else 10, color=H.ATT if lab == "att" else S.MUTED2,
                        edgecolor=S.INK if man else "none", linewidth=0.7, alpha=1 if man else 0.6, zorder=4 if man else 3)
     i = list(sides["def"]["ids"]).index(pid)
     v = F02.to_view(sides["def"]["pos"][i], sign)[0]
@@ -154,7 +154,7 @@ def card(name, D, C):
         ax.text(fx(x + 0.16), fy(0.7), F02.SHORT[k], transform=ax.transAxes, fontsize=7.8, color=S.INK,
                 family=S.SANS, va="center")
         x += 0.4 + 0.066 * len(F02.SHORT[k])
-    ax.text(1 - fx(0.32), fy(0.7), "Coral = attackers, white ring = ball. Two matches: clips to watch, not a rating.",
+    ax.text(1 - fx(0.32), fy(0.7), f"{H.ATT_NAME} = attackers, white ring = ball. Two matches: clips to watch, not a rating.",
             transform=ax.transAxes, fontsize=7.8, color=S.MUTED, family=S.SANS, va="center", ha="right")
     return H.save(fig, f"06_card_{slug(name)}")
 

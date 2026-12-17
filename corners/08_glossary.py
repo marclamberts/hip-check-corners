@@ -61,7 +61,7 @@ def diagram_view(fig):
     a.add_patch(Circle((0, 0), 0.28, facecolor=H.STEEL, edgecolor=S.INK, linewidth=1, zorder=6))
     a.add_patch(Circle((-1.6, 1.6), 0.2, facecolor="white", edgecolor=S.INK, linewidth=1, zorder=6))
     a.text(-1.6, 2.05, "ball: in view", ha="center", fontsize=7.8, color=S.INK, family=S.SANS)
-    a.add_patch(Circle((1.5, -1.3), 0.24, facecolor=S.CORAL, edgecolor=S.INK, linewidth=0.8, zorder=6))
+    a.add_patch(Circle((1.5, -1.3), 0.24, facecolor=H.ATT, edgecolor=S.INK, linewidth=0.8, zorder=6))
     a.text(1.5, -1.95, "his man: out of view", ha="center", fontsize=7.8, color=S.INK, family=S.SANS)
     a.text(2.75, 0.15, "90°", fontsize=7.6, color=H.STEEL, family=S.SANS)
     a.text(-2.75, 0.15, "90°", fontsize=7.6, color=H.STEEL, family=S.SANS, ha="right")
@@ -79,7 +79,7 @@ def diagram_goalside(fig):
     g = np.array([0, 4.0])
     a.scatter(*g, s=16, color=S.INK, zorder=6)
     d, m = np.array([-0.9, 0.6]), np.array([0.9, 1.9])
-    for p, col in ((d, H.STEEL), (m, S.CORAL)):
+    for p, col in ((d, H.STEEL), (m, H.ATT)):
         a.plot(*zip(p, g), color=col, linewidth=1.2, linestyle=(0, (3, 2)), zorder=3)
         a.add_patch(Circle(p, 0.26, facecolor=col, edgecolor=S.INK, linewidth=0.9, zorder=6))
     a.text(-1.4, 0.35, f"defender\n{np.linalg.norm(d - g):.1f} m", ha="right", va="center", fontsize=7.8,

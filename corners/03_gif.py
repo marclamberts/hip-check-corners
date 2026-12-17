@@ -82,7 +82,7 @@ def main(argv):
                 if not (lim[0] < v[0] < lim[1] and lim[2] < v[1] < lim[3]):
                     continue
                 if lab == "att":
-                    pa.scatter(*v, s=55, color=S.CORAL, edgecolor=S.INK, linewidth=0.7, zorder=5)
+                    pa.scatter(*v, s=55, color=H.ATT, edgecolor=S.INK, linewidth=0.7, zorder=5)
                     continue
                 key = None
                 if np.isfinite(fa) and pid not in gk and ib(p[None])[0]:
@@ -116,7 +116,7 @@ def main(argv):
             ax.text(fx(x + 0.18), 1 - fy(1.62), lab, transform=ax.transAxes, fontsize=8.5, color=S.INK,
                     family=S.SANS, va="center")
             x += 0.45 + 0.072 * len(lab)
-        ax.text(fx(0.75), fy(0.85), "Coral dots = attackers, white ring = ball (dotted = its path). A defender sees something when it is "
+        ax.text(fx(0.75), fy(0.85), f"{H.ATT_NAME} dots = attackers, white ring = ball (dotted = its path). A defender sees something when it is "
                 "within 90° of his chest; his man = nearest attacker within 6 m.", transform=ax.transAxes,
                 fontsize=7.8, color=S.MUTED, family=S.SANS, va="center")
         buf = io.BytesIO()
@@ -130,7 +130,8 @@ def main(argv):
     durs = [80] * len(frames)
     durs[PRE // STEP] = 1400                # hold on the delivery
     durs[-1] = 1600
-    out = ROOT / "figures" / "03_corner_example.gif"
+    H.OUT.mkdir(parents=True, exist_ok=True)
+    out = H.OUT / "03_corner_example.gif"
     frames[0].save(out, save_all=True, append_images=frames[1:], duration=durs, loop=0, optimize=True)
     for tag, i in (("pre", 0), ("strike", PRE // STEP), ("flight", PRE // STEP + 10), ("end", len(images) - 1)) if CHECK else ():
         images[i].save(ROOT / "results" / f"check_corner_{tag}.png")

@@ -1,6 +1,11 @@
-"""Hip Check 3.0 figure helpers: WA Fog page (masthead, footer with SkillCorner x PySport logos), plot axes."""
+"""Hip Check 3.0 figure helpers: page (masthead, footer with SkillCorner x PySport logos), plot axes.
+
+Two themes with one interface: WA Fog (default, figures/) and SkillCorner (HIPCHECK_STYLE=skillcorner,
+figures/skillcorner/). Every figure script draws through this module, so the theme switch restyles all of them.
+"""
 from __future__ import annotations
 
+import os
 import sys
 from pathlib import Path
 
@@ -11,14 +16,21 @@ from matplotlib.patches import Circle as _Circle
 
 HERE = Path(__file__).resolve().parent
 sys.path.insert(0, str(HERE.parent / "pipeline"))
-import wa_style_fog as S  # noqa: E402,F401
+THEME = os.environ.get("HIPCHECK_STYLE", "fog").lower()
+if THEME == "skillcorner":
+    import sc_style as S  # noqa: E402,F401
+else:
+    import wa_style_fog as S  # noqa: E402,F401
 
 LOGOS = HERE / "logos"
-OUT = HERE.parent / "figures"
+OUT = HERE.parent / "figures" / ("skillcorner" if THEME == "skillcorner" else "")
 EYEBROW = "Hip Check 3.0  ·  Defending corners"
 SOURCE = ("Data: SkillCorner open data, A-League 2024/25 (tracking + body pose, 2 matches)  ·  "
           "Analysis: Waltzing Analytics  ·  Marc Lamberts | Created on " + __import__("datetime").date.today().strftime("%d-%m-%Y"))
-STEEL, GREEN = "#4C7A93", "#5E8C6A"
+# attackers get their own colour in the SkillCorner theme (red there already means ball-watching)
+ATT, ATT_NAME, ACC_NAME = ("#4D5CFF", "Blue", "red") if THEME == "skillcorner" else (S.CORAL, "Coral", "coral")
+MID = "#F4F4F2" if THEME == "skillcorner" else "#F3F5F6"   # neutral middle of diverging maps
+STEEL, GREEN = ("#008000", "#005C00") if THEME == "skillcorner" else ("#4C7A93", "#5E8C6A")
 # fixed series colours across the set
 REL_COL = {"open_side": STEEL, "blind_side": S.CORAL, "square": S.MUTED, "turned": S.MUTED2}
 REL_LAB = {"open_side": "Side-on, cut to the open side", "blind_side": "Side-on, cut to the blind side",
@@ -33,7 +45,7 @@ def bold(t, w=0.5, c=None):
 def page(figw, figh, title, subtitle, eyebrow=EYEBROW, dpi=200):
     fig, ax, fx, fy = S.setup_figure(figw, figh, dpi=dpi)
     S.draw_masthead(fig, ax, fx, fy, eyebrow, title, subtitle)
-    for t in ax.texts:  # Helvetica Neue bold renders regular: stroke the marks
+    for t in (ax.texts if THEME != "skillcorner" else []):  # Helvetica Neue bold renders regular: stroke the marks
         if t.get_text() == "WA":
             bold(t, 1.4, S.CORAL)
         elif t.get_text() == eyebrow.upper():
@@ -46,6 +58,8 @@ def page(figw, figh, title, subtitle, eyebrow=EYEBROW, dpi=200):
 
 
 def footer(fig, ax, fx, fy, figw, figh, source=SOURCE):
+    if THEME == "skillcorner":
+        return S.footer(fig, ax, fx, fy, source.replace("Data: SkillCorner open data", "Data: SkillCorner"))
     ax.plot([fx(0.5), 1 - fx(0.32)], [fy(0.50)] * 2, color=S.HAIR, linewidth=1, transform=ax.transAxes)
     ax.text(fx(0.5), fy(0.30), source, transform=ax.transAxes, ha="left", va="center", fontsize=7.4,
             color=S.MUTED, family=S.SANS)
@@ -86,6 +100,8 @@ def plot_axes(fig, left, bottom, width, height, grid="y"):
     figw, figh = fig._hc
     a = fig.add_axes([left / figw, bottom / figh, width / figw, height / figh])
     a.set_facecolor("none")
+    if THEME == "skillcorner":
+        return S.style_axes(a, grid)
     for s in ("top", "right"):
         a.spines[s].set_visible(False)
     for s in ("left", "bottom"):
@@ -98,6 +114,11 @@ def plot_axes(fig, left, bottom, width, height, grid="y"):
 
 
 def label(a, xlab=None, ylab=None):
+    if THEME == "skillcorner":                       # skillcornerviz axis labels: bold, TEXT_COLOR
+        for lab, f in ((xlab, a.set_xlabel), (ylab, a.set_ylabel)):
+            if lab:
+                bold(f(lab, color=S.INK, fontsize=8.5, family=S.SANS, labelpad=8), 0.35)
+        return
     if xlab:
         a.set_xlabel(xlab, color=S.MUTED, fontsize=9, family=S.SANS, labelpad=8)
     if ylab:

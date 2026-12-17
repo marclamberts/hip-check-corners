@@ -71,7 +71,7 @@ def sketch(fig, left, bottom, size, chest, ball, man, col):
     a.text(*(b * 2.15 + np.array([0.0, -0.33])), "ball", ha="center", va="center", fontsize=7.5, color=S.MUTED,
            family=S.SANS)
     mpos = unit(man) * 1.25
-    a.add_patch(Circle(mpos, 0.22, color=S.CORAL, zorder=3))
+    a.add_patch(Circle(mpos, 0.22, color=H.ATT, zorder=3))
     a.text(*(mpos + np.array([0.0, 0.42])), "his man", ha="center", va="center", fontsize=7.5, color=S.MUTED,
            family=S.SANS)
     a.text(0, -1.95, "defender", ha="center", va="center", fontsize=7.5, color=S.MUTED, family=S.SANS)
@@ -105,7 +105,7 @@ def vision_figure():
                 color=S.MUTED, family=S.SANS, va="center")
         H.bold(ax.text(fx(x + W), fy(1.2), f"{n / len(marking):.0%}", transform=ax.transAxes, fontsize=11,
                        color=col, family=S.SANS, va="center", ha="right"), 0.4)
-    ax.text(fx(X0), fy(0.82), "\n".join(textwrap.wrap("Shaded = in view (within 90° of the chest). Coral dot = the nearest attacker within 6 m. "
+    ax.text(fx(X0), fy(0.82), "\n".join(textwrap.wrap(f"Shaded = in view (within 90° of the chest). {H.ATT_NAME} dot = the nearest attacker within 6 m. "
             + f"{len(marking)} readings of defenders with an attacker within 6 m, at {n_c} corners in "
             f"two matches. A further {int((D.label == 'free').sum())} had no attacker that close. "
             "Descriptive only: too few corners to link to goals.", 200)),
@@ -175,7 +175,7 @@ def example_figure(row):
         pa.axis("off")
         if i == 1:
             vmax = max(np.abs(diff).max(), 0.5)
-            cm = LinearSegmentedColormap.from_list("d", [H.STEEL, "#F3F5F6", S.CORAL])
+            cm = LinearSegmentedColormap.from_list("d", [H.STEEL, H.MID, S.CORAL])
             pa.imshow(diff, origin="lower", extent=(hs.min(), hs.max(), vs.min(), vs.max()), cmap=cm, norm=TwoSlopeNorm(0, -vmax, vmax),
                       interpolation="bilinear", aspect="auto", zorder=1)
         draw_box(pa, L)
@@ -189,7 +189,7 @@ def example_figure(row):
                 if not (view_lim[0] < v[0] < view_lim[1] and view_lim[2] < v[1] < view_lim[3]):
                     continue
                 if lab == "att":
-                    pa.scatter(*v, s=46, color=S.CORAL, edgecolor=S.INK, linewidth=0.7, zorder=5)
+                    pa.scatter(*v, s=46, color=H.ATT, edgecolor=S.INK, linewidth=0.7, zorder=5)
                     continue
                 key = D.label.get(pid) if pid in D.index else None
                 colr = COL.get(key, "white")
@@ -230,13 +230,13 @@ def example_figure(row):
         ax.text(fx(lx + 0.18), fy(1.1), SHORT[k], transform=ax.transAxes, fontsize=8, color=S.INK, family=S.SANS,
                 va="center")
         lx += 0.42 + 0.068 * len(SHORT[k])
-    ax.add_patch(Circle((fx(lx + 0.06), fy(1.1)), fx(0.06), transform=ax.transAxes, color=S.CORAL))
+    ax.add_patch(Circle((fx(lx + 0.06), fy(1.1)), fx(0.06), transform=ax.transAxes, color=H.ATT))
     ax.text(fx(lx + 0.18), fy(1.1), "Attacker", transform=ax.transAxes, fontsize=8, color=S.INK, family=S.SANS,
             va="center")
     ax.text(fx(0.75), fy(0.82), "\n".join(textwrap.wrap(
             f"{n_ball} of {int(row.n_both + row.n_ball + row.n_man + row.n_neither)} markers are ball-watching. Bar = shoulders, "
-            f"arrow = chest, dashed line = his man. Right: coral = attackers' control gained once turning costs time. "
-            f"Dashed coral box = six-yard box out to the penalty spot, where the defenders lose "
+            f"arrow = chest, dashed line = his man. Right: {H.ACC_NAME} = attackers' control gained once turning costs time. "
+            f"Dashed {H.ACC_NAME} box = six-yard box out to the penalty spot, where the defenders lose "
             f"{row.zone_def_loss_pp:.1f} pp of control.", 190)), transform=ax.transAxes, fontsize=8, color=S.MUTED,
             family=S.SANS, va="center", linespacing=1.4)
     return H.save(fig, "02_corner_example")
