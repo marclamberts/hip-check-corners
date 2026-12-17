@@ -9,11 +9,14 @@
 3. Defending team's control of the box, and of the zone from the six-yard box out to the penalty spot, in a
    time-to-intercept pitch-control model with and without the turn penalty from Hip Check 2.0 (74 ms for a
    half turn); goalkeepers are read from the pose archive.
-4. First touch after the delivery: attacking or defending team (next player possession within 10 s).
+4. Outcomes per defender: how far his man gets from him in 1 s, and whether the man gets goal-side
+   (nearer the goal by 0.5 m) within 1.5 s. First touch: next player possession within 10 s.
+5. Sensitivity: zone control lost for turn penalties from 0 to 200 ms.
 
 Two matches: descriptive, a demonstration of the method, not a test.
 
-python3 -I corners/01_corners.py -> results/corners.csv, results/corner_defenders.csv
+python3 -I corners/01_corners.py -> results/corners.csv, results/corner_defenders.csv,
+   results/turn_penalty_sweep.csv
 """
 from __future__ import annotations
 
@@ -36,6 +39,8 @@ RES, MATCHES, POSE = ROOT / "results", ROOT / "data" / "matches", ROOT / "data" 
 # Turn penalty for a full half turn, measured from 1,539 open-play cuts in Hip Check 2.0 (95% CI 12 to 132 ms)
 TURN_PENALTY_S = 0.0743
 CROSS_WINDOW = 38          # pose frames (1.5 s): a delivery that reaches the box by then is a cross
+AFTER = 25                 # pose frames (1.0 s): separation outcome
+SWEEP = (0.0, 0.025, 0.05, 0.0743, 0.1, 0.15, 0.2)   # turn penalties (s) for the sensitivity sweep
 VIEW, MAN_RADIUS, BOX_L, BOX_W = 90.0, 6.0, 16.5, 20.16
 LABELS = {"both": "Sees ball and man", "ball": "Sees the ball, man behind", "man": "Sees his man, ball behind",
           "neither": "Sees neither", "free": "No attacker within 6 m"}
@@ -168,9 +173,30 @@ def label(fpos, face, ball, att_pos):
     return lab, a_ball, a_man, d.min(), j
 
 
+def outcome(A, k, did, mid_, goal_x):
+    """His man's separation from the defender at the strike and 1 s later, and whether the man gets
+    nearer the goal than the defender within 1.5 s (goal-side)."""
+    col = {p: i for i, p in enumerate(A["players"])}
+    if mid_ is None or did not in col or mid_ not in col:      # goalkeepers are not in the outfield arrays
+        return dict(man_id=None, sep0=np.nan, sep_1s=np.nan, sep_gain=np.nan, goal_side_at_strike=np.nan,
+                    man_goal_side=np.nan)
+    di, ai = col[did], col[mid_]
+    g = np.array([goal_x, 0.0])
+
+    def xy(i, t):
+        return np.array([A["x"][t, i], A["y"][t, i]])
+    s0 = float(np.linalg.norm(xy(ai, k) - xy(di, k)))
+    s1 = float(np.linalg.norm(xy(ai, k + AFTER) - xy(di, k + AFTER)))
+    ahead = lambda t: np.linalg.norm(xy(ai, t) - g) < np.linalg.norm(xy(di, t) - g) - 0.5  # noqa: E731
+    gs0 = bool(ahead(k))
+    gs = any(ahead(t) for t in range(k + 1, k + CROSS_WINDOW + 1))
+    return dict(man_id=int(mid_), sep0=round(s0, 2), sep_1s=round(s1, 2), sep_gain=round(s1 - s0, 2),
+                goal_side_at_strike=gs0, man_goal_side=bool(gs))
+
+
 def main():
     beta = TURN_PENALTY_S
-    crows, drows = [], []
+    crows, drows, sweep = [], [], []
     for mid in MIDS:
         m, team, names, tn, gk, on = meta(mid)
         A = arrays(mid)
@@ -188,6 +214,11 @@ def main():
             pc0 = control(xy, ball, sides["att"], sides["def"], 0.0)
             pc1 = control(xy, ball, sides["att"], sides["def"], beta)
             zone = (xy[:, 0] * sign > L - 12) & (np.abs(xy[:, 1]) < 9.16)  # six-yard box out to the penalty spot
+            if any(np.isfinite(sides["def"]["face"])):
+                for bt in SWEEP:
+                    pcb = pc0 if bt == 0 else control(xy, ball, sides["att"], sides["def"], bt)
+                    sweep.append(dict(match_id=mid, corner=n, delivery=c["delivery"], beta_ms=round(1000 * bt, 1),
+                                      zone_def_loss_pp=float(100 * (pcb[zone].mean() - pc0[zone].mean()))))
             n_before = len(drows)
             inbox = lambda p: (p[:, 0] * sign > L - BOX_L) & (np.abs(p[:, 1]) < BOX_W)  # noqa: E731
             att_in = sides["att"]["pos"][inbox(sides["att"]["pos"])]
@@ -200,12 +231,14 @@ def main():
                     continue
                 n_pose += 1
                 lab, ab, am, dm, j = label(p, fa, ball, att_in)
+                out = outcome(A, c["k"], pid, None if j is None else att_ids[j], sign * L)
                 drows.append(dict(match_id=mid, corner=n, minute=round(c["pf"] / 25 / 60, 1), defender=names[pid],
                                   defender_id=pid, team=tn[team[pid]], keeper=pid in gk, label=lab,
                                   label_text=LABELS[lab], angle_to_ball=round(ab, 1),
                                   angle_to_man=None if np.isnan(am) else round(am, 1),
                                   man=None if j is None else names[att_ids[j]],
-                                  man_distance=None if np.isnan(dm) else round(dm, 2), x=float(p[0]), y=float(p[1])))
+                                  man_distance=None if np.isnan(dm) else round(dm, 2), x=float(p[0]), y=float(p[1]),
+                                  delivery=c["delivery"], **out))
             crows.append(dict(match_id=mid, corner=n, minute=round(c["pf"] / 25 / 60, 1), pose_frame=c["pf"],
                               period=c["period"], attacking=tn[c["att_team"]],
                               defending=[v for t, v in tn.items() if t != c["att_team"]][0],
@@ -222,6 +255,7 @@ def main():
     C, D = pd.DataFrame(crows), pd.DataFrame(drows)
     C.to_csv(RES / "corners.csv", index=False)
     D.to_csv(RES / "corner_defenders.csv", index=False)
+    pd.DataFrame(sweep).to_csv(RES / "turn_penalty_sweep.csv", index=False)
     print(C.drop(columns=["pose_frame", "period", "side", "box_def_loss_pp"]).round(3).to_string(index=False))
     print(f"\n{len(D)} defender readings at {len(C)} corners")
     print(D[~D.keeper].label_text.value_counts().to_string())
