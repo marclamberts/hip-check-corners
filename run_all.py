@@ -2,7 +2,7 @@
 
   python run_all.py                 # everything (about 10-15 min, most of it reading the pose archives)
   python run_all.py --from 01       # resume at a step, reusing earlier outputs
-  python run_all.py --only 03       # a single step
+  python run_all.py --only 03       # one step (or several: --only sc 09)
 
 Run scripts/download_data.py first.
 """
@@ -37,7 +37,7 @@ def main() -> None:
     ap = argparse.ArgumentParser()
     g = ap.add_mutually_exclusive_group()
     g.add_argument("--from", dest="start", help="step key to start from (extract, 01 ... 09, sc)")
-    g.add_argument("--only", help="run one step key")
+    g.add_argument("--only", nargs="+", help="run only these step keys")
     a = ap.parse_args()
 
     for mid in MATCH_IDS:
@@ -49,13 +49,13 @@ def main() -> None:
         (ROOT / d).mkdir(parents=True, exist_ok=True)
 
     keys = [k for k, _, _ in STEPS]
-    if a.start and a.start not in keys or a.only and a.only not in keys:
+    if a.start and a.start not in keys or a.only and not set(a.only) <= set(keys):
         sys.exit(f"unknown step; choose from {sorted(set(keys), key=keys.index)}")
     started = a.start is None
     t_all = time.time()
     for key, label, cmd in STEPS:
         started = started or key == a.start
-        if not started or (a.only and key != a.only):
+        if not started or (a.only and key not in a.only):
             continue
         t0 = time.time()
         print(f"\n== [{key}] {label or ''} {' '.join(cmd[1:])}".rstrip(), flush=True)
