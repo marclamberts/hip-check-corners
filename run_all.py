@@ -29,6 +29,7 @@ STEPS = [
     ("07", "corner leaderboard", ["corners/07_leaderboard.py"]),
     ("08", "glossary", ["corners/08_glossary.py"]),
     ("09", "SkillCorner-style charts: bar, scatter, summary table", ["corners/09_skillcorner_charts.py"]),
+    ("10", "robustness: adjusted model, threshold sweep, angle, shuffle test", ["corners/10_robustness.py"]),
     ("sc", "every figure again in SkillCorner style -> figures/skillcorner/", ["corners/skillcorner_set.py"]),
 ]
 
@@ -36,7 +37,7 @@ STEPS = [
 def main() -> None:
     ap = argparse.ArgumentParser()
     g = ap.add_mutually_exclusive_group()
-    g.add_argument("--from", dest="start", help="step key to start from (extract, 01 ... 09, sc)")
+    g.add_argument("--from", dest="start", help="step key to start from (extract, 01 ... 10, sc)")
     g.add_argument("--only", nargs="+", help="run only these step keys")
     a = ap.parse_args()
 

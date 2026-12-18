@@ -160,26 +160,27 @@ def setup(mid, A, c, team, gks, on):
     return sides
 
 
-def label(fpos, face, ball, att_pos):
+def label(fpos, face, ball, att_pos, view=VIEW, radius=MAN_RADIUS):
     to = lambda p: np.degrees(np.arctan2(p[1] - fpos[1], p[0] - fpos[0]))  # noqa: E731
     a_ball = abs(wrap(to(ball) - face))
     d = np.hypot(*(att_pos - fpos).T) if len(att_pos) else np.array([])
-    if not len(d) or d.min() > MAN_RADIUS:
+    if not len(d) or d.min() > radius:
         return "free", a_ball, np.nan, np.nan, None
     j = int(d.argmin())
     a_man = abs(wrap(to(att_pos[j]) - face))
     lab = {(True, True): "both", (True, False): "ball", (False, True): "man", (False, False): "neither"}[
-        (a_ball <= VIEW, a_man <= VIEW)]
+        (a_ball <= view, a_man <= view)]
     return lab, a_ball, a_man, d.min(), j
 
 
-def outcome(A, k, did, mid_, goal_x):
+def outcome(A, k, did, mid_, goal_x, margin=0.5, window=CROSS_WINDOW):
     """His man's separation from the defender at the strike and 1 s later, and whether the man gets
-    nearer the goal than the defender within 1.5 s (goal-side)."""
+    nearer the goal than the defender within 1.5 s (goal-side). lead0: how much nearer the goal the man is than
+    the defender at the strike (m; negative = defender nearer)."""
     col = {p: i for i, p in enumerate(A["players"])}
     if mid_ is None or did not in col or mid_ not in col:      # goalkeepers are not in the outfield arrays
-        return dict(man_id=None, sep0=np.nan, sep_1s=np.nan, sep_gain=np.nan, goal_side_at_strike=np.nan,
-                    man_goal_side=np.nan)
+        return dict(man_id=None, sep0=np.nan, sep_1s=np.nan, sep_gain=np.nan, lead0=np.nan,
+                    goal_side_at_strike=np.nan, man_goal_side=np.nan)
     di, ai = col[did], col[mid_]
     g = np.array([goal_x, 0.0])
 
@@ -187,10 +188,12 @@ def outcome(A, k, did, mid_, goal_x):
         return np.array([A["x"][t, i], A["y"][t, i]])
     s0 = float(np.linalg.norm(xy(ai, k) - xy(di, k)))
     s1 = float(np.linalg.norm(xy(ai, k + AFTER) - xy(di, k + AFTER)))
-    ahead = lambda t: np.linalg.norm(xy(ai, t) - g) < np.linalg.norm(xy(di, t) - g) - 0.5  # noqa: E731
+    lead = lambda t: np.linalg.norm(xy(di, t) - g) - np.linalg.norm(xy(ai, t) - g)  # noqa: E731
+    ahead = lambda t: lead(t) > margin  # noqa: E731
     gs0 = bool(ahead(k))
-    gs = any(ahead(t) for t in range(k + 1, k + CROSS_WINDOW + 1))
+    gs = any(ahead(t) for t in range(k + 1, k + window + 1))
     return dict(man_id=int(mid_), sep0=round(s0, 2), sep_1s=round(s1, 2), sep_gain=round(s1 - s0, 2),
+                lead0=round(float(lead(k)), 2),
                 goal_side_at_strike=gs0, man_goal_side=bool(gs))
 
 

@@ -5,7 +5,7 @@ Repository (rule 4b)
 - [x] Open-source licence in `LICENSE.md` (MIT)
 - [x] Works out of the box: tested from a fresh clone, fresh virtualenv, empty `data/`; `run_all.py` exit 0
 - [x] No proprietary software (Python only)
-- [ ] Create the public GitHub repo and push (see below)
+- [x] Public GitHub repo: https://github.com/marclamberts/hip-check-corners
 - [x] Replace `<this repository>` in README.md with the real clone URL (github.com/marclamberts/hip-check-corners)
 
 README (rule 4c)
@@ -23,8 +23,5 @@ Video (rule 4a)
 Data (rule 2)
 - [x] Only the Analytics Cup SkillCorner data: match sheets and dynamic events from SkillCorner/opendata, and the two body pose matches from SkillCorner's Hugging Face dataset
 
-Publishing
-```bash
-cd hip-check-corners
-gh repo create hip-check-corners --public --source . --push
-```
+Submit
+- [ ] Cup form: YouTube link + https://github.com/marclamberts/hip-check-corners
