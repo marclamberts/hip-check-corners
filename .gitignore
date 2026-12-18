@@ -8,3 +8,5 @@ __pycache__/
 .DS_Store
 ._*
 *.part
+# video voice-over script: kept locally, not published
+docs/VIDEO_SCRIPT.md

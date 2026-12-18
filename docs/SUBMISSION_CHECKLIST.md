@@ -17,7 +17,7 @@ README (rule 4c)
 - [ ] Read it through once and adjust anything not in your own words
 
 Video (rule 4a)
-- [ ] Record the voice-over from `docs/VIDEO_SCRIPT.md` (at most 3:00, your own voice)
+- [ ] Record the voice-over (at most 3:00, your own voice)
 - [ ] Upload to YouTube, add the link to the submission
 
 Data (rule 2)
