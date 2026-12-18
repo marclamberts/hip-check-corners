@@ -40,14 +40,14 @@ Hypotheses (ball-watching against seeing both):
 - **Label shares.** 41% see ball and man, 41% ball-watching, 12% man-watching, 5% neither. Short corners: 47% ball-watching (crossed: 37%).
 - **H1 supported.** 56% of ball-watchers' men are goal-side at the strike, against 13% (gap 44 points, CI 19 to 65).
 - **H2 supported.** Among men not yet goal-side, 47% of ball-watchers' men get there within 1.5 s, against 12% (35 points, CI 14 to 56).
-- **Robust.** Adjusted, the H2 gap is 30 points (CI 3 to 58). Positive in all 81 settings; clear of zero in 75 (H1) and 53 (H2; 50 of 54 at 70 or 90°). Each 45° further behind the chest adds 11 points (CI 3 to 22). Shuffle p = 0.001 (H1), 0.01 (H2).
+- **Robust.** Adjusted, the H2 gap is 30 points (CI 3 to 58). Positive in all 81 settings; clear of zero in 75 (H1) and 53 (H2; 50 of 54 at 70 or 90°). Each 45° further behind the chest adds 11 points (CI 3 to 22; Figure 2, right). Shuffle p = 0.001 (H1), 0.01 (H2).
 - **H3 not supported.** Separation gain +0.19 m, CI −0.30 to 0.67.
 - **H4: a small effect.** 0.24 points of zone control lost at 74 ms (at most 0.49); 0.70 at 200 ms.
 - **H5 not supported.** Ball-watchers saw their man for 34% of the 2 s (sees both: 89%); earlier looks add nothing beyond facing at the strike: a settled stance.
 
 ![Ball-watching markers lose their man](figures/05_results.png)
 
-**Figure 2.** Left: man goal-side, at the strike and within 1.5 s. Right: zone control lost by turn penalty.
+**Figure 2.** Left: man goal-side, at the strike and within 1.5 s. Right: escape by angle.
 
 ## 4. Discussion
 
@@ -66,7 +66,7 @@ Ball-watching is common and costly: the attacker escapes to the goal side, where
 
 ## Reproduce
 
-Python 3.11 to 3.13; about 3 minutes after a 1.2 GB download.
+Python 3.11 to 3.13; about 15 minutes after a 1.2 GB download.
 
 ```bash
 git clone https://github.com/marclamberts/hip-check-corners.git && cd hip-check-corners

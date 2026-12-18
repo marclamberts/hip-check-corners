@@ -71,7 +71,7 @@ def boot(D):
 def figure(D, T):
     fig, ax, fx, fy = H.page(12.0, 6.75, "Ball-watching markers lose their man",
                              "Every outfield defender marking a man when a corner is struck, two A-League matches. "
-                             "Left: how often his man is goal-side of him. Right: the space facing the wrong way costs")
+                             "Left: how often his man is goal-side of him. Right: escapes by the angle between chest and man")
     a = H.plot_axes(fig, 2.45, 1.45, 4.5, 2.95, grid="x")
     keys = ["both", "man", "ball", "neither"]
     for i, k in enumerate(keys):
@@ -96,27 +96,31 @@ def figure(D, T):
             fontsize=8.5, color=S.MUTED, family=S.SANS, va="center")
 
     b = H.plot_axes(fig, 7.95, 1.45, 3.55, 2.95, grid="y")
-    m = pd.read_csv(RES / "turn_penalty_sweep.csv").groupby("beta_ms").zone_def_loss_pp.agg(["mean", "max"])
-    m = m.reset_index()
-    b.fill_between(m.beta_ms, 0, m["max"], color=S.CORAL, alpha=0.15, linewidth=0)
-    b.plot(m.beta_ms, m["mean"], color=S.CORAL, linewidth=2.4)
-    b.plot(m.beta_ms, m["max"], color=S.CORAL, linewidth=1, linestyle=(0, (2, 2)))
-    r = m.iloc[(m.beta_ms - 74.3).abs().argmin()]
-    b.scatter([r.beta_ms], [r["mean"]], s=50, color=S.CORAL, edgecolor=S.INK, zorder=3)
-    b.annotate(f"74 ms: {r['mean']:.2f} pp", (r.beta_ms, r["mean"]), (r.beta_ms - 60, r["mean"] + 0.5),
-               fontsize=8.5, color=S.INK, family=S.SANS, arrowprops=dict(arrowstyle="-", color=S.MUTED, lw=0.8))
-    b.set_xlim(0, 200)
-    b.set_ylim(0, max(1.6, m["max"].max() * 1.1))
-    H.label(b, "turn penalty for a half turn (ms)", "zone control lost (pp)")
-    H.bold(ax.text(fx(7.95), 1 - fy(1.95), "SPACE LOST NEAR GOAL", transform=ax.transAxes, fontsize=9.5,
-                   color=S.CORAL, family=S.SANS, va="center"), 0.4)
-    ax.text(fx(7.95), 1 - fy(2.2), "line = mean, dashed = worst corner", transform=ax.transAxes, fontsize=8.5,
-            color=S.MUTED, family=S.SANS, va="center")
+    nn = D[(D.goal_side_at_strike == 0)].dropna(subset=["angle_to_man"])
+    bins = pd.cut(nn.angle_to_man, [0, 45, 90, 135, 180], include_lowest=True)
+    g = nn.groupby(bins, observed=False).man_goal_side.agg(["mean", "size"]).reset_index(drop=True)
+    for i, (v, n) in enumerate(zip(g["mean"], g["size"])):
+        col = H.STEEL if i < 2 else S.CORAL
+        b.bar(i, v, width=0.62, color=col)
+        b.text(i, v + 0.025, f"{v:.0%}", ha="center", fontsize=9.5, color=col, family=S.SANS)
+    b.axvline(1.5, color=S.INK, linewidth=0.9, linestyle=(0, (3, 3)))
+    b.text(1.56, 0.66, "edge of view", fontsize=8, color=S.INK, family=S.SANS)
+    b.set_xticks(range(4))
+    b.set_xticklabels([f"{lab}\nn = {n}" for lab, n in zip(("0-45°", "45-90°", "90-135°", "135-180°"), g["size"])],
+                      fontsize=8)
+    b.set_ylim(0, 0.75)
+    b.set_yticks([0, 0.25, 0.5, 0.75])
+    b.set_yticklabels(["0%", "25%", "50%", "75%"])
+    H.label(b, "angle between chest and man")
+    H.bold(ax.text(fx(7.95), 1 - fy(1.95), "THE FURTHER BEHIND, THE MORE ESCAPE", transform=ax.transAxes,
+                   fontsize=9.5, color=S.CORAL, family=S.SANS, va="center"), 0.4)
+    ax.text(fx(7.95), 1 - fy(2.2), "men not goal-side at the strike: share who get there in 1.5 s",
+            transform=ax.transAxes, fontsize=8.5, color=S.MUTED, family=S.SANS, va="center")
     h2 = T.loc["H2"]
     ax.text(fx(0.75), fy(0.8),
-            f"Men not yet goal-side at the strike: a ball-watcher's man gets goal-side {h2.ball:.0%} of the time, "
-            f"against {h2.both:.0%} (difference {100 * h2.estimate:+.0f} points, 95% CI {100 * h2.lo:+.0f} to "
-            f"{100 * h2.hi:+.0f}, resampling whole corners). Zone = six-yard box out to the penalty spot.",
+            f"Men not yet goal-side at the strike: a ball-watcher's man escapes {h2.ball:.0%} of the time, "
+            f"against {h2.both:.0%} ({100 * h2.estimate:+.0f} points, 95% CI {100 * h2.lo:+.0f} to "
+            f"{100 * h2.hi:+.0f}, resampling whole corners). Robustness: corners/10_robustness.py.",
             transform=ax.transAxes, fontsize=8, color=S.MUTED, family=S.SANS, va="center")
     return H.save(fig, "05_results")
 
